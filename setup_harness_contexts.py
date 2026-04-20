@@ -46,7 +46,7 @@ Whenever a new feature is added, an architecture decision is made, or logic is r
 
 def setup_local_harness_folder():
     """
-    Creates the local 'harness-project-contexts' folder with detailed English templates.
+    Creates the local 'harness-project-contexts' folder with minimalist English templates.
     """
     project_dir = Path.cwd() / "harness-project-contexts"
     os.makedirs(project_dir, exist_ok=True)
@@ -55,23 +55,23 @@ def setup_local_harness_folder():
     templates = {
         "brownfield-mapping.md": """# Brownfield Mapping
 <!-- Use this file to map legacy code that needs to be replaced or integrated -->
-- **Old Code:** `src/old_logic.js` -> **New Pattern:** `src/services/api.ts`
-- **Reason:** Migrating from REST to GraphQL.
-- **Example:** "Anything in `utils/legacy` must be consulted before refactoring."
+- Old Code: `src/old_logic.js` -> New Pattern: `src/services/api.ts`
+- Reason: Migrating from REST to GraphQL.
+- Example: "Anything in `utils/legacy` must be consulted before refactoring."
 """,
         "code-analysis.md": """# Code Analysis
 <!-- Describe the current state of the code, bottlenecks, and technical findings -->
-- **Stack:** React + Node.js.
-- **Bottleneck:** The `DataGrid` component is rendering 3x unnecessarily.
-- **Discovery:** The authentication middleware needs a 5-minute cache.
+- Stack: React + Node.js.
+- Bottleneck: The `DataGrid` component is rendering 3x unnecessarily.
+- Discovery: The authentication middleware needs a 5-minute cache.
 """,
         "coding-principles.md": """# Coding Principles
 <!-- Golden rules for the project. The AI will follow these blindly -->
-1. **Clean Code:** Function names must be verbs in English.
-2. **Immutability:** Never mutate objects directly; use `spread` or `immer`.
-3. **Testing:** Every new component MUST have a `.test.tsx` file.
+1. Clean Code: Function names must be verbs in English.
+2. Immutability: Never mutate objects directly; use `spread` or `immer`.
+3. Testing: Every new component MUST have a `.test.tsx` file.
 """,
-        "concerns.md": """# Concerns & Technical Debt
+        "concerns.md": """# Concerns and Technical Debt
 <!-- Worries, risks, and technical debts -->
 - [ ] Will the database handle the log volume next month?
 - [ ] Security: Storing JWT tokens in localStorage is not ideal for production.
@@ -79,15 +79,15 @@ def setup_local_harness_folder():
 """,
         "context-limits.md": """# Context Limits
 <!-- What the AI SHOULD NOT touch or the boundaries of this context -->
-- **Out-of-Scope:** Do not touch the `src/shared-library` folder (it's a git submodule).
-- **Security:** Never generate suggestions that involve exposed API keys in the code.
-- **Border:** This project ends at the API; the front-end is in another repo.
+- Out-of-Scope: Do not touch the `src/shared-library` folder (it's a git submodule).
+- Security: Never generate suggestions that involve exposed API keys in the code.
+- Border: This project ends at the API; the front-end is in another repo.
 """,
-        "design.md": """# Design & UX
+        "design.md": """# Design and UX
 <!-- Design tokens, visual rules, and style guide -->
-- **Palette:** Primary `#6366f1`, Secondary `#10b981`.
-- **Buttons:** 8px border-radius and `hover:scale-105` animation.
-- **Effect:** Use `glassmorphism` in modals as per the CSS template.
+- Palette: Primary `#6366f1`, Secondary `#10b981`.
+- Buttons: 8px border-radius and `hover:scale-105` animation.
+- Effect: Use glassmorphism in modals as per the CSS template.
 """,
         "discuss.md": """# Discussion Points
 <!-- Open questions to decide with the user -->
@@ -103,14 +103,14 @@ def setup_local_harness_folder():
 """,
         "project-init.md": """# Project Initialization
 <!-- How the project started and its purpose -->
-- **Objective:** Create a monitoring dashboard for RTSP cameras.
-- **Stakeholder:** Internal Security Team.
-- **Start Date:** 2026-04-18.
+- Objective: Create a monitoring dashboard for RTSP cameras.
+- Stakeholder: Internal Security Team.
+- Start Date: 2026-04-18.
 """,
         "quick-mode.md": """# Quick Mode
 <!-- Short instructions for repetitive tasks -->
-- **Generate Component:** `v-comp [name]` -> generates .tsx + .css + .test.tsx.
-- **Build:** `npm run build` followed by `zip -r output.zip dist`.
+- Generate Component: `v-comp [name]` -> generates .tsx + .css + .test.tsx.
+- Build: `npm run build` followed by `zip -r output.zip dist`.
 """,
         "roadmap.md": """# Roadmap
 <!-- Next steps and priority milestones -->
@@ -121,21 +121,21 @@ def setup_local_harness_folder():
 """,
         "session-handoff.md": """# Session Handoff
 <!-- Where we stopped and what to do next time -->
-- **Stopped at:** Setup script finalization.
-- **Next Step:** Create the project README.md.
-- **Context:** .md files have examples, git push pending.
+- Stopped at: Setup script finalization.
+- Next Step: Create the project README.md.
+- Context: .md files have examples, git push pending.
 """,
         "specify.md": """# Specification
 <!-- Detailed requirements for a specific task before coding -->
-- **Feature:** Google Login.
-- **Requirement 1:** Use Firebase Auth.
-- **Requirement 2:** Save only the email in the local DB.
+- Feature: Google Login.
+- Requirement 1: Use Firebase Auth.
+- Requirement 2: Save only the email in the local DB.
 """,
         "state-management.md": """# State Management
 <!-- How data flows in the application -->
-- **Global:** React Context for theme and authentication.
-- **Local:** `useState` for forms.
-- **Server State:** React Query for all API calls.
+- Global: React Context for theme and authentication.
+- Local: `useState` for forms.
+- Server State: React Query for all API calls.
 """,
         "tasks.md": """# Task List
 <!-- Immediate to-do list -->
@@ -143,7 +143,7 @@ def setup_local_harness_folder():
 - [ ] Commit initial changes.
 - [ ] Test context injection in the next prompt.
 """,
-        "validate.md": """# Validation & Testing
+        "validate.md": """# Validation and Testing
 <!-- How to validate that what was done is correct -->
 - Run `npm test` and ensure 0 failures.
 - Check if build passes without warnings (`npm run build`).
@@ -159,9 +159,9 @@ External files, API docs, and useful links go here.
         with open(filepath, "w", encoding="utf-8") as f:
             f.write(content)
                 
-    print(f"✅ Directory '{project_dir.name}' updated with English explanatory templates.")
+    print(f"Directory '{project_dir.name}' updated with minimalist templates.")
 
 if __name__ == "__main__":
     setup_antigravity_knowledge()
     setup_local_harness_folder()
-    print("\n🚀 Configuration completed with English templates.")
+    print("Configuration completed with minimalist templates.")
