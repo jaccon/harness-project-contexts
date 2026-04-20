@@ -5,8 +5,8 @@ from pathlib import Path
 
 def setup_antigravity_knowledge():
     """
-    Cria a regra global no diretório ~/.gemini/antigravity/knowledge
-    para garantir que o Antigravity sempre leia a pasta 'harness-project-contexts'.
+    Creates the global rule in ~/.gemini/antigravity/knowledge
+    to ensure Antigravity always reads the 'harness-project-contexts' folder.
     """
     gemini_home = Path.home() / ".gemini" / "antigravity" / "knowledge" / "harness_integration"
     artifacts_dir = gemini_home / "artifacts"
@@ -46,7 +46,7 @@ Whenever a new feature is added, an architecture decision is made, or logic is r
 
 def setup_local_harness_folder():
     """
-    Cria a pasta local 'harness-project-contexts' com templates detalhados.
+    Creates the local 'harness-project-contexts' folder with detailed English templates.
     """
     project_dir = Path.cwd() / "harness-project-contexts"
     os.makedirs(project_dir, exist_ok=True)
@@ -54,103 +54,103 @@ def setup_local_harness_folder():
     
     templates = {
         "brownfield-mapping.md": """# Brownfield Mapping
-<!-- Use este arquivo para mapear código legado que precisa ser substituído ou integrado -->
-- **Código Antigo:** `src/old_logic.js` -> **Novo Padrão:** `src/services/api.ts`
-- **Motivo:** Migração de REST para GraphQL.
-- **Exemplo:** "Tudo que estiver em `utils/legacy` deve ser consultado antes de refatorar."
+<!-- Use this file to map legacy code that needs to be replaced or integrated -->
+- **Old Code:** `src/old_logic.js` -> **New Pattern:** `src/services/api.ts`
+- **Reason:** Migrating from REST to GraphQL.
+- **Example:** "Anything in `utils/legacy` must be consulted before refactoring."
 """,
         "code-analysis.md": """# Code Analysis
-<!-- Descreva o estado atual do código, gargalos e descobertas técnicas -->
+<!-- Describe the current state of the code, bottlenecks, and technical findings -->
 - **Stack:** React + Node.js.
-- **Gargalo:** O componente `DataGrid` está renderizando 3x sem necessidade.
-- **Descoberta:** O middleware de autenticação precisa de um cache de 5 minutos.
+- **Bottleneck:** The `DataGrid` component is rendering 3x unnecessarily.
+- **Discovery:** The authentication middleware needs a 5-minute cache.
 """,
         "coding-principles.md": """# Coding Principles
-<!-- Regras de ouro do projeto. O AI seguirá isso cegamente -->
-1. **Clean Code:** Nomes de funções devem ser verbos em inglês.
-2. **Imutabilidade:** Nunca mutar objetos diretamente; usar `spread` ou `immer`.
-3. **Testes:** Todo componente novo DEVE ter um arquivo `.test.tsx`.
+<!-- Golden rules for the project. The AI will follow these blindly -->
+1. **Clean Code:** Function names must be verbs in English.
+2. **Immutability:** Never mutate objects directly; use `spread` or `immer`.
+3. **Testing:** Every new component MUST have a `.test.tsx` file.
 """,
         "concerns.md": """# Concerns & Technical Debt
-<!-- Preocupações, riscos e dívidas técnicas -->
-- [ ] O banco de dados vai aguentar o volume de logs do próximo mês?
-- [ ] Segurança: O token JWT no localStorage não é o ideal para produção.
-- [ ] Dívida: Refatorar o parser de CSV até o final da sprint.
+<!-- Worries, risks, and technical debts -->
+- [ ] Will the database handle the log volume next month?
+- [ ] Security: Storing JWT tokens in localStorage is not ideal for production.
+- [ ] Debt: Refactor the CSV parser by the end of the sprint.
 """,
         "context-limits.md": """# Context Limits
-<!-- O que o AI NÃO deve tocar ou os limites deste contexto -->
-- **Out-of-Scope:** Não mexer na pasta `src/shared-library` (é um git submodule).
-- **Security:** Nunca gerar sugestões que envolvam chaves de API expostas no código.
-- **Border:** Este projeto termina na API; o front-end está em outro repo.
+<!-- What the AI SHOULD NOT touch or the boundaries of this context -->
+- **Out-of-Scope:** Do not touch the `src/shared-library` folder (it's a git submodule).
+- **Security:** Never generate suggestions that involve exposed API keys in the code.
+- **Border:** This project ends at the API; the front-end is in another repo.
 """,
         "design.md": """# Design & UX
-<!-- Tokens de design, regras visuais e guia de estilo -->
-- **Paleta:** Primária `#6366f1`, Secundária `#10b981`.
-- **Botões:** Border-radius de 8px e animação de `hover:scale-105`.
-- **Efeito:** Usar `glassmorphism` nos modais conforme o template CSS.
+<!-- Design tokens, visual rules, and style guide -->
+- **Palette:** Primary `#6366f1`, Secondary `#10b981`.
+- **Buttons:** 8px border-radius and `hover:scale-105` animation.
+- **Effect:** Use `glassmorphism` in modals as per the CSS template.
 """,
         "discuss.md": """# Discussion Points
-<!-- Perguntas em aberto para decidir com o usuário -->
-- Deveríamos usar Redux Toolkit ou apenas Context API?
-- O deploy automático no Vercel é seguro para este cliente?
+<!-- Open questions to decide with the user -->
+- Should we use Redux Toolkit or just Context API?
+- Is automatic deployment to Vercel secure for this client?
 """,
         "implement.md": """# Implementation Guide
-<!-- Passo a passo técnico para implementar novas features -->
-1. Criar o schema no Prisma.
-2. Rodar `npx prisma migrate dev`.
-3. Criar a rota no `express`.
-4. Implementar o hook `useData` no front.
+<!-- Technical step-by-step for implementing new features -->
+1. Create schema in Prisma.
+2. Run `npx prisma migrate dev`.
+3. Create the route in `express`.
+4. Implement the `useData` hook in the front-end.
 """,
         "project-init.md": """# Project Initialization
-<!-- Como o projeto começou e qual o seu propósito -->
-- **Objetivo:** Criar um dashboard de monitoramento de câmeras RTSP.
-- **Stakeholder:** Equipe de Segurança Interna.
-- **Data de Início:** 2026-04-18.
+<!-- How the project started and its purpose -->
+- **Objective:** Create a monitoring dashboard for RTSP cameras.
+- **Stakeholder:** Internal Security Team.
+- **Start Date:** 2026-04-18.
 """,
         "quick-mode.md": """# Quick Mode
-<!-- Instruções curtas para tarefas repetitivas -->
-- **Gerar Componente:** `v-comp [nome]` -> gera .tsx + .css + .test.tsx.
-- **Build:** `npm run build` seguido de `zip -r output.zip dist`.
+<!-- Short instructions for repetitive tasks -->
+- **Generate Component:** `v-comp [name]` -> generates .tsx + .css + .test.tsx.
+- **Build:** `npm run build` followed by `zip -r output.zip dist`.
 """,
         "roadmap.md": """# Roadmap
-<!-- Próximos passos e milestones prioritários -->
-- [x] Setup do projeto.
-- [ ] Integração com Antigravity Contexts.
-- [ ] Dashboard de usuários.
-- [ ] Deploy v1.0.
+<!-- Next steps and priority milestones -->
+- [x] Project setup.
+- [ ] Antigravity Contexts integration.
+- [ ] User dashboard.
+- [ ] v1.0 Deploy.
 """,
         "session-handoff.md": """# Session Handoff
-<!-- Onde paramos e o que fazer na próxima vez -->
-- **Paramos em:** Finalização do script de setup.
-- **Próximo passo:** Criar o README.md do projeto.
-- **Contexto:** Os arquivos .md já possuem exemplos, falta o push no git.
+<!-- Where we stopped and what to do next time -->
+- **Stopped at:** Setup script finalization.
+- **Next Step:** Create the project README.md.
+- **Context:** .md files have examples, git push pending.
 """,
         "specify.md": """# Specification
-<!-- Requisitos detalhados de uma tarefa específica antes de codar -->
-- **Feature:** Login com Google.
-- **Requisito 1:** Usar Firebase Auth.
-- **Requisito 2:** Salvar apenas o e-mail no DB local.
+<!-- Detailed requirements for a specific task before coding -->
+- **Feature:** Google Login.
+- **Requirement 1:** Use Firebase Auth.
+- **Requirement 2:** Save only the email in the local DB.
 """,
         "state-management.md": """# State Management
-<!-- Como os dados fluem na aplicação -->
-- **Global:** React Context para o tema e autenticação.
-- **Local:** `useState` para formulários.
-- **Server State:** React Query para todas as chamadas de API.
+<!-- How data flows in the application -->
+- **Global:** React Context for theme and authentication.
+- **Local:** `useState` for forms.
+- **Server State:** React Query for all API calls.
 """,
         "tasks.md": """# Task List
-<!-- Lista de afazeres imediatos -->
-- [ ] Escrever README.md.
-- [ ] Commitar alterações iniciais.
-- [ ] Testar injeção de contexto no próximo prompt.
+<!-- Immediate to-do list -->
+- [ ] Write README.md.
+- [ ] Commit initial changes.
+- [ ] Test context injection in the next prompt.
 """,
         "validate.md": """# Validation & Testing
-<!-- Como validar que o que foi feito está correto -->
-- Rodar `npm test` e garantir 0 falhas.
-- Verificar se o build passa sem warnings (`npm run build`).
-- Testar manualmente o fluxo de login em modo incógnito.
+<!-- How to validate that what was done is correct -->
+- Run `npm test` and ensure 0 failures.
+- Check if build passes without warnings (`npm run build`).
+- Manually test the login flow in incognito mode.
 """,
         "References/README.md": """# References
-Arquivos externos, docs de APIs e links úteis ficam aqui.
+External files, API docs, and useful links go here.
 """
     }
     
@@ -159,9 +159,9 @@ Arquivos externos, docs de APIs e links úteis ficam aqui.
         with open(filepath, "w", encoding="utf-8") as f:
             f.write(content)
                 
-    print(f"✅ Diretório '{project_dir.name}' atualizado com exemplos explicados.")
+    print(f"✅ Directory '{project_dir.name}' updated with English explanatory templates.")
 
 if __name__ == "__main__":
     setup_antigravity_knowledge()
     setup_local_harness_folder()
-    print("\n🚀 Configuração concluída com templates explicativos.")
+    print("\n🚀 Configuration completed with English templates.")

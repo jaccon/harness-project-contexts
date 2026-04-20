@@ -1,2 +1,2 @@
 # References
-Arquivos externos, docs de APIs e links úteis ficam aqui.
+External files, API docs, and useful links go here.

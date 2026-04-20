@@ -1,5 +1,5 @@
 # Code Analysis
-<!-- Descreva o estado atual do código, gargalos e descobertas técnicas -->
+<!-- Describe the current state of the code, bottlenecks, and technical findings -->
 - **Stack:** React + Node.js.
-- **Gargalo:** O componente `DataGrid` está renderizando 3x sem necessidade.
-- **Descoberta:** O middleware de autenticação precisa de um cache de 5 minutos.
+- **Bottleneck:** The `DataGrid` component is rendering 3x unnecessarily.
+- **Discovery:** The authentication middleware needs a 5-minute cache.

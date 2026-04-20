@@ -1,5 +1,5 @@
 # Project Initialization
-<!-- Como o projeto começou e qual o seu propósito -->
-- **Objetivo:** Criar um dashboard de monitoramento de câmeras RTSP.
-- **Stakeholder:** Equipe de Segurança Interna.
-- **Data de Início:** 2026-04-18.
+<!-- How the project started and its purpose -->
+- **Objective:** Create a monitoring dashboard for RTSP cameras.
+- **Stakeholder:** Internal Security Team.
+- **Start Date:** 2026-04-18.

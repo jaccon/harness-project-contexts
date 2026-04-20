@@ -1,43 +1,43 @@
 # Harness Project Contexts System
 
-Este projeto implementa uma integração profunda entre o fluxo de desenvolvimento e o **Antigravity**. Ele utiliza uma estrutura de diretórios padronizada para fornecer contexto arquitetural, princípios de código e estados de sessão constantes para o assistente de IA.
+This project implements a deep integration between development workflows and **Antigravity**. It uses a standardized directory structure to provide architectural context, coding principles, and persistent session states to the AI assistant.
 
-## 🚀 Como Funciona
+## 🚀 How It Works
 
-O sistema baseia-se na pasta `harness-project-contexts`. Sempre que o Antigravity detecta esta pasta na raiz de um workspace, ele consome automaticamente todos os arquivos `.md` contidos nela para pautar suas decisões, sugestões e implementações.
+The system is based on the `harness-project-contexts` folder. Whenever Antigravity detects this folder in a workspace root, it automatically consumes all `.md` files within it to guide its decisions, suggestions, and implementations.
 
-### Componentes Principais
+### Main Components
 
-- **`setup_harness_contexts.py`**: Script Python que inicializa a estrutura local no projeto e configura as regras globais no diretório de conhecimento do Antigravity (`~/.gemini`).
-- **`harness-project-contexts/`**: O "cérebro" do projeto. Contém arquivos como `coding-principles.md`, `design.md`, `roadmap.md`, etc. Cada arquivo possui comentários e exemplos de como deve ser preenchido.
+- **`setup_harness_contexts.py`**: A Python script that initializes the local structure and configures global rules in the Antigravity knowledge directory (`~/.gemini`).
+- **`harness-project-contexts/`**: The "brain" of the project. Contains files like `coding-principles.md`, `design.md`, `roadmap.md`, etc. Each file includes comments and examples on how it should be filled.
 
-## 🛠 Instalação
+## 🛠 Installation
 
-1. Clone ou copie o script `setup_harness_contexts.py` para a raiz do seu novo projeto.
-2. Execute o instalador:
+1. Clone or copy the `setup_harness_contexts.py` script to your new project's root.
+2. Run the installer:
    ```bash
    python3 setup_harness_contexts.py
    ```
-3. O script irá:
-   - Criar a pasta `harness-project-contexts` com todos os templates.
-   - Configurar a diretriz global no seu ambiente Antigravity.
+3. The script will:
+   - Create the `harness-project-contexts` folder with all templates.
+   - Configure the global directive in your Antigravity environment.
 
-## 🧠 Fluxo de Trabalho Contextual
+## 🧠 Contextual Workflow
 
-1. **Início da Sessão:** O Antigravity lê os arquivos e entende as restrições técnicas e o roadmap.
-2. **Desenvolvimento:** Você solicita novas features. O AI implementa seguindo os `coding-principles.md`.
-3. **Pós-Implementação:** O AI irá sugerir: *"Isto altera a arquitetura de estado, deseja atualizar `state-management.md`?"*.
-4. **Handoff:** Ao final do dia, use o `session-handoff.md` para salvar o progresso exato e garantir que a próxima sessão comece sem perda de contexto.
+1. **Session Start:** Antigravity reads the files and understands technical constraints and the roadmap.
+2. **Development:** You request new features. The AI implements them following `coding-principles.md`.
+3. **Post-Implementation:** The AI will suggest: *"This changes the state architecture, would you like to update `state-management.md`?"*.
+4. **Handoff:** At the end of the day, use `session-handoff.md` to save exact progress and ensure the next session starts without losing context.
 
-## 📁 Estrutura de Arquivos
+## 📁 File Structure
 
-| Arquivo | Propósito |
+| File | Purpose |
 | :--- | :--- |
-| `coding-principles.md` | Regras de ouro e padrões de escrita de código. |
-| `roadmap.md` | Lista de milestones e progresso do projeto. |
-| `state-management.md` | Definição de como os dados são gerenciados. |
-| `session-handoff.md` | Ponte de contexto entre diferentes sessões de chat. |
-| `context-limits.md` | Define o que o AI **não** deve alterar. |
+| `coding-principles.md` | Golden rules and code writing standards. |
+| `roadmap.md` | Milestone list and project progress. |
+| `state-management.md` | Definition of how data is managed. |
+| `session-handoff.md` | Context bridge between different chat sessions. |
+| `context-limits.md` | Defines what the AI **should not** change. |
 
 ---
-*Gerado automaticamente para otimizar o desenvolvimento assistido por IA.*
+*Automatically generated to optimize AI-assisted development.*

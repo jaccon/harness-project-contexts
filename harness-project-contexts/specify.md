@@ -1,5 +1,5 @@
 # Specification
-<!-- Requisitos detalhados de uma tarefa específica antes de codar -->
-- **Feature:** Login com Google.
-- **Requisito 1:** Usar Firebase Auth.
-- **Requisito 2:** Salvar apenas o e-mail no DB local.
+<!-- Detailed requirements for a specific task before coding -->
+- **Feature:** Google Login.
+- **Requirement 1:** Use Firebase Auth.
+- **Requirement 2:** Save only the email in the local DB.

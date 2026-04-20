@@ -1,6 +1,6 @@
 # Implementation Guide
-<!-- Passo a passo técnico para implementar novas features -->
-1. Criar o schema no Prisma.
-2. Rodar `npx prisma migrate dev`.
-3. Criar a rota no `express`.
-4. Implementar o hook `useData` no front.
+<!-- Technical step-by-step for implementing new features -->
+1. Create schema in Prisma.
+2. Run `npx prisma migrate dev`.
+3. Create the route in `express`.
+4. Implement the `useData` hook in the front-end.

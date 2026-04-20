@@ -1,5 +1,5 @@
 # Task List
-<!-- Lista de afazeres imediatos -->
-- [ ] Escrever README.md.
-- [ ] Commitar alterações iniciais.
-- [ ] Testar injeção de contexto no próximo prompt.
+<!-- Immediate to-do list -->
+- [ ] Write README.md.
+- [ ] Commit initial changes.
+- [ ] Test context injection in the next prompt.

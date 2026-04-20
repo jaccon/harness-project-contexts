@@ -1,4 +1,4 @@
 # Discussion Points
-<!-- Perguntas em aberto para decidir com o usuário -->
-- Deveríamos usar Redux Toolkit ou apenas Context API?
-- O deploy automático no Vercel é seguro para este cliente?
+<!-- Open questions to decide with the user -->
+- Should we use Redux Toolkit or just Context API?
+- Is automatic deployment to Vercel secure for this client?

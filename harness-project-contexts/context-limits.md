@@ -1,5 +1,5 @@
 # Context Limits
-<!-- O que o AI NÃO deve tocar ou os limites deste contexto -->
-- **Out-of-Scope:** Não mexer na pasta `src/shared-library` (é um git submodule).
-- **Security:** Nunca gerar sugestões que envolvam chaves de API expostas no código.
-- **Border:** Este projeto termina na API; o front-end está em outro repo.
+<!-- What the AI SHOULD NOT touch or the boundaries of this context -->
+- **Out-of-Scope:** Do not touch the `src/shared-library` folder (it's a git submodule).
+- **Security:** Never generate suggestions that involve exposed API keys in the code.
+- **Border:** This project ends at the API; the front-end is in another repo.

@@ -1,5 +1,5 @@
 # Validation & Testing
-<!-- Como validar que o que foi feito está correto -->
-- Rodar `npm test` e garantir 0 falhas.
-- Verificar se o build passa sem warnings (`npm run build`).
-- Testar manualmente o fluxo de login em modo incógnito.
+<!-- How to validate that what was done is correct -->
+- Run `npm test` and ensure 0 failures.
+- Check if build passes without warnings (`npm run build`).
+- Manually test the login flow in incognito mode.

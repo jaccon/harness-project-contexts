@@ -1,5 +1,5 @@
 # State Management
-<!-- Como os dados fluem na aplicação -->
-- **Global:** React Context para o tema e autenticação.
-- **Local:** `useState` para formulários.
-- **Server State:** React Query para todas as chamadas de API.
+<!-- How data flows in the application -->
+- **Global:** React Context for theme and authentication.
+- **Local:** `useState` for forms.
+- **Server State:** React Query for all API calls.

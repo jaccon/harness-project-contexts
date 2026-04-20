@@ -1,6 +1,6 @@
 # Roadmap
-<!-- Próximos passos e milestones prioritários -->
-- [x] Setup do projeto.
-- [ ] Integração com Antigravity Contexts.
-- [ ] Dashboard de usuários.
-- [ ] Deploy v1.0.
+<!-- Next steps and priority milestones -->
+- [x] Project setup.
+- [ ] Antigravity Contexts integration.
+- [ ] User dashboard.
+- [ ] v1.0 Deploy.
