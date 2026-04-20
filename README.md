@@ -9,7 +9,7 @@ The system is based on the harness-project-contexts folder. Whenever Antigravity
 ### Main Components
 
 - setup_harness_contexts.py: A Python script that initializes the local structure and configures global rules in the Antigravity knowledge directory (~/.gemini).
-- harness-project-contexts/: The brain of the project. Contains files like coding-principles.md, design.md, roadmap.md, etc. Each file includes comments and examples on how it should be filled.
+- harness-project-contexts/: The brain of the project. Each file inside serves a specific contextual purpose.
 
 ## Installation
 
@@ -26,18 +26,30 @@ The system is based on the harness-project-contexts folder. Whenever Antigravity
 
 1. Session Start: Antigravity reads the files and understands technical constraints and the roadmap.
 2. Development: You request new features. The AI implements them following coding-principles.md.
-3. Post-Implementation: The AI will suggest: "This changes the state architecture, would you like to update state-management.md?".
-4. Handoff: At the end of the day, use session-handoff.md to save exact progress and ensure the next session starts without losing context.
+3. Post-Implementation: The AI will suggest documentation updates based on changes.
+4. Handoff: Use session-handoff.md to bridge progress between sessions.
 
-## File Structure
+## File Structure and Purposes
 
 | File | Purpose |
 | :--- | :--- |
-| coding-principles.md | Golden rules and code writing standards. |
-| roadmap.md | Milestone list and project progress. |
-| state-management.md | Definition of how data is managed. |
-| session-handoff.md | Context bridge between different chat sessions. |
-| context-limits.md | Defines what the AI should not change. |
+| **brownfield-mapping.md** | Maps legacy code patterns to modern architectures during migration. |
+| **code-analysis.md** | Documents technical findings, bottlenecks, and the current state of code. |
+| **coding-principles.md** | Standards and golden rules that the AI must follow for all code generation. |
+| **concerns.md** | Tracks risks, technical debt, and architectural worries. |
+| **context-limits.md** | Defines boundaries and files the AI should not touch or modify. |
+| **design.md** | Visual tokens, UI style guides, and UX patterns. |
+| **discuss.md** | Records open questions and architecture decisions pending resolution. |
+| **implement.md** | Step-by-step guides for implementing complex features or workflows. |
+| **project-init.md** | Background info, goals, and initial stakeholder requirements. |
+| **quick-mode.md** | Shortcuts and instructions for frequent, repetitive tasks. |
+| **roadmap.md** | High-level milestones and priority tracking. |
+| **session-handoff.md** | Saves state and progress to resume work in the next session correctly. |
+| **specify.md** | Detailed technical specifications for individual features. |
+| **state-management.md** | Defines how data flows and how global/server state is handled. |
+| **tasks.md** | Current to-do list and immediate actionable items. |
+| **validate.md** | Procedures and checklists for testing and verifying new code. |
+| **References/README.md** | Catalog for external documentation, links, and API references. |
 
 ---
 Automatically generated to optimize AI-assisted development.
