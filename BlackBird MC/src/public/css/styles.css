@@ -1,0 +1,486 @@
+/* Premium Plex-style Media Center CSS System */
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --plex-teal: #0d3527;
+  --plex-navy: #061d36;
+  --plex-black: #000000;
+  --plex-orange: #e5a93b;
+  --plex-gray-muted: rgba(255, 255, 255, 0.4);
+  --plex-card-bg: rgba(25, 25, 25, 0.65);
+  --plex-border: rgba(255, 255, 255, 0.08);
+  --plex-font: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  background: radial-gradient(circle at 10% 20%, var(--plex-teal) 0%, var(--plex-navy) 40%, var(--plex-black) 100%) no-repeat fixed;
+  background-color: var(--plex-black);
+  color: #f3f4f6;
+  overflow-x: hidden;
+  font-family: var(--plex-font);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Navbar overrides */
+.navbar {
+  border-bottom: 1px solid var(--plex-border);
+  background-color: transparent !important;
+  backdrop-filter: blur(12px);
+}
+
+/* Touch/Interactive elements */
+button,
+a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+/* TV Visibility & Interactive States */
+.rounded-full {
+  border-radius: 9999px !important;
+}
+
+/* Plex-style Search Interface */
+.plex-search-wrapper {
+  max-width: 90%;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.plex-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+  padding: 0.75rem 0.5rem;
+  margin-bottom: 1.5rem;
+  transition: border-color 0.3s ease;
+}
+
+.plex-search-bar:focus-within {
+  border-color: var(--plex-orange);
+}
+
+.plex-search-icon {
+  font-size: 1.2rem;
+  color: rgba(255, 255, 255, 0.6);
+  transition: color 0.3s ease;
+}
+
+.plex-search-bar:focus-within .plex-search-icon {
+  color: var(--plex-orange);
+}
+
+.plex-search-input {
+  font-size: 2.5rem;
+  font-weight: 400;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  width: 100%;
+  font-family: var(--plex-font);
+  letter-spacing: -0.5px;
+}
+
+.plex-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+/* Keyboard Ribbon */
+.plex-keyboard-ribbon {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0.4rem;
+  padding: 0.5rem 0.25rem;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none; /* Hide scrollbar for Firefox */
+  margin-bottom: 2rem;
+}
+
+.plex-keyboard-ribbon::-webkit-scrollbar {
+  display: none; /* Hide scrollbar for Chrome/Safari */
+}
+
+.plex-key-container {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.plex-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.2rem 0.3rem;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 0 !important;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.65rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  user-select: none;
+}
+
+.plex-key:hover,
+.plex-key:focus {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+  transform: scale(1.08);
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.25);
+}
+
+.plex-key:active {
+  transform: scale(0.95);
+}
+
+  .plex-key.pill {
+    padding: 0.2rem 0.5rem;
+    font-size: 0.55rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border-radius: 0 !important;
+  }
+
+.plex-key.pill:hover {
+  background: #ffffff;
+  color: #000000;
+}
+
+  .plex-key.icon-key {
+    padding: 0.2rem 0.3rem;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 0 !important;
+  }
+
+/* Category Headers */
+.plex-section-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.2px;
+}
+
+.plex-section-subtitle {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.4);
+  margin-bottom: 2rem;
+  letter-spacing: 0.2px;
+}
+
+/* Premium White Settings Button */
+.plex-settings-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #ffffff;
+  color: #000000;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  margin-bottom: 2.5rem;
+  border: none;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.plex-settings-btn:hover {
+  background: #f3f4f6;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(255,255,255,0.15);
+}
+
+.plex-settings-btn:active {
+  transform: translateY(0);
+}
+
+/* Responsive Poster Grid */
+.plex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 2rem 1.5rem;
+  padding: 0.5rem 0;
+  margin-bottom: 4rem;
+}
+
+@media (max-width: 768px) {
+  .plex-grid {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 1.5rem 1rem;
+  }
+}
+
+/* Premium Movie Card (2:3 Aspect Ratio) */
+.plex-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  cursor: pointer;
+}
+
+.plex-poster-wrapper {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--plex-border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transform-origin: center bottom;
+}
+
+.plex-card:hover .plex-poster-wrapper,
+.plex-card:focus-within .plex-poster-wrapper {
+  transform: scale(1.05) translateY(-6px);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8), 0 0 15px rgba(255, 255, 255, 0.1);
+  z-index: 10;
+}
+
+.plex-poster-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+/* Deterministic Gradient Poster Placeholder */
+.plex-poster-gradient {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.plex-poster-initial {
+  font-size: 5rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+  font-family: 'Outfit', sans-serif;
+  letter-spacing: -2px;
+  user-select: none;
+  animation: scaleIn 0.3s ease;
+}
+
+.plex-poster-extension {
+  position: absolute;
+  bottom: 12px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.8);
+  text-transform: uppercase;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 3px 8px;
+  border-radius: 4px;
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+  .plex-poster-folder-icon {
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.95);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    margin-bottom: 2px;
+  }
+
+/* Overlay inside Poster */
+.plex-poster-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.3) 50%, rgba(0,0,0,0) 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1rem;
+}
+
+.plex-card:hover .plex-poster-overlay,
+.plex-card:focus-within .plex-poster-overlay {
+  opacity: 1;
+}
+
+/* Card details (Below Poster) */
+.plex-card-info {
+  padding-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.plex-card-title {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.plex-card:hover .plex-card-title {
+  color: #ffffff;
+}
+
+.plex-card-year {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.4);
+  font-weight: 500;
+}
+
+/* Protected item lock badge */
+.plex-lock-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: rgba(229, 169, 59, 0.9);
+  color: #000;
+  border-radius: 6px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  z-index: 5;
+}
+
+/* Delete button overrides */
+.btn-delete {
+  width: 1.2rem;
+  height: 1.2rem;
+  padding: 0;
+  border-radius: 0;
+  font-size: 0.65rem;
+  line-height: 1;
+}
+/* Hide old plex-card delete form */
+.plex-card-delete-form { display: none; }
+
+  .plex-card-delete-btn i {
+    font-size: 0.6rem;
+  }
+    background: #ef4444 !important;
+    transform: scale(1.15) !important;
+  }
+
+  .plex-card:hover .plex-card-delete-btn {
+    opacity: 1 !important;
+  }
+
+  .plex-card-delete-btn i {
+    font-size: 0.6rem;
+  }
+
+/* Ensure delete button style overrides */
+/* Removed redundant override for .plex-card .plex-card-delete-btn to let primary styles apply */
+
+/* Keyboard key style overrides for visible change */
+/* Removed duplicate .plex-key block that caused rounded large icons */
+
+
+/* Video Hover Preview container */
+.plex-poster-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.plex-card:hover .plex-poster-video {
+  opacity: 1;
+}
+
+/* List view premium adaptation */
+.plex-list-wrapper {
+  background: rgba(15, 15, 15, 0.6);
+  border: 1px solid var(--plex-border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+}
+
+.plex-list-header {
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--plex-border);
+  padding: 1rem 1.5rem;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.plex-list-item {
+  border-bottom: 1px solid var(--plex-border);
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background-color 0.2s ease;
+}
+
+.plex-list-item:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.plex-list-item:last-child {
+  border-bottom: none;
+}
+
+/* Keyframes */
+@keyframes scaleIn {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

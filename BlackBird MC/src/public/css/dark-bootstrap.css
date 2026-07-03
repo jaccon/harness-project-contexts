@@ -1,0 +1,122 @@
+/* Arquivo removido: CSS customizado antigo eliminado para uso exclusivo de Materialize */
+/* Força fundo preto absoluto nas modais, cobrindo todos os casos */
+.modal-content, .modal-header, .modal-footer, .modal-body, .modal-dialog, .modal {
+  background: #000 !important;
+  background-color: #000 !important;
+  color: #fff !important;
+  border: 1px solid #222 !important;
+  box-shadow: none !important;
+}
+
+.modal-backdrop.show, .modal-backdrop.fade {
+  opacity: 0.98 !important;
+  background: #000 !important;
+}
+/* Remove gradientes e sombras das modais */
+.modal-content, .modal-header, .modal-footer, .modal-body {
+  background: #000 !important;
+  background-color: #000 !important;
+  color: #fff !important;
+  border: 1px solid #222 !important;
+  box-shadow: none !important;
+}
+
+.modal-backdrop.show {
+  opacity: 0.95 !important;
+  background: #000 !important;
+}
+
+.modal-header, .modal-footer {
+  border-color: #222 !important;
+}
+
+html body .modal-content,
+html body .modal-header,
+html body .modal-footer,
+html body .modal-body,
+.modal-content,
+.modal-header,
+.modal-footer,
+.modal-body {
+  background-color: #000 !important;
+  color: #fff !important;
+  border-color: #222 !important;
+}
+
+html body .modal-title,
+html body .modal-header .btn-close,
+.modal-title,
+.modal-header .btn-close {
+  color: #fff !important;
+  filter: invert(1) grayscale(1) brightness(2) !important;
+}
+
+html body .modal-footer .btn,
+html body .modal-body .btn,
+.modal-footer .btn,
+.modal-body .btn {
+  background-color: #111 !important;
+  color: #fff !important;
+  border-color: #222 !important;
+}
+
+html body .modal-body .form-control,
+html body .modal-body input,
+html body .modal-body select,
+html body .modal-body textarea,
+.modal-body .form-control,
+.modal-body input,
+.modal-body select,
+.modal-body textarea {
+  background-color: #111 !important;
+  color: #fff !important;
+  border-color: #222 !important;
+}
+
+body, .bg-dark, .navbar, .dropdown-menu {
+  background-color: #000 !important;
+  color: #fff !important;
+}
+
+.modal-content, .modal-header, .modal-footer, .modal-body {
+  background-color: #111 !important;
+  color: #fff !important;
+  border-color: #222 !important;
+}
+
+.navbar, .navbar-brand, .navbar-nav .nav-link, .navbar-dark .navbar-nav .nav-link {
+  background-color: #000 !important;
+  color: #fff !important;
+}
+
+.text-dark, .navbar-light .navbar-nav .nav-link {
+  color: #fff !important;
+}
+
+.btn-dark, .btn-primary, .btn-secondary, .btn-success, .btn-danger, .btn-warning, .btn-info {
+  background-color: #111 !important;
+  border-color: #222 !important;
+  color: #fff !important;
+}
+
+.card, .list-group-item, .form-control, .input-group-text {
+  background-color: #111 !important;
+  color: #fff !important;
+  border-color: #222 !important;
+}
+
+.table {
+  background-color: #000 !important;
+  color: #fff !important;
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) {
+  background-color: #111 !important;
+}
+
+::-webkit-scrollbar {
+  background: #111;
+}
+::-webkit-scrollbar-thumb {
+  background: #222;
+}

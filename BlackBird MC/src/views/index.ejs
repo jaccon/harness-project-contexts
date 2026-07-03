@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> Pitchu Media Center </title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightbox2@2.11.4/dist/css/lightbox.min.css">
+</head>
+
+<body class="bg-black text-white font-sans antialiased">
+
+  <%
+  // PREMIUM PALETTE AND DETERMINISTIC HELPERS
+  const premiumGradients = [
+      'linear-gradient(135deg, #FF512F 0%, #DD2476 100%)', // Sunset Glow
+      'linear-gradient(135deg, #185a9d 0%, #3cba92 100%)', // Ocean Jade
+      'linear-gradient(135deg, #7F00FF 0%, #E100FF 100%)', // Cosmic Neon
+      'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)', // Emerald Breeze
+      'linear-gradient(135deg, #ff9966 0%, #ff5e62 100%)', // Sweet Tangerine
+      'linear-gradient(135deg, #00c6ff 0%, #0072ff 100%)', // Electric Sky
+      'linear-gradient(135deg, #8A2387 0%, #E94057 50%, #F27121 100%)', // Royal Velvet
+      'linear-gradient(135deg, #4e54c8 0%, #8f94fb 100%)', // Indigo Dreams
+      'linear-gradient(135deg, #02b3e4 0%, #02ccc0 100%)', // Bright Teal
+      'linear-gradient(135deg, #f12711 0%, #f5af19 100%)'  // Warm Ember
+  ];
+
+  function getGradientForName(name) {
+      let hash = 0;
+      for (let i = 0; i < name.length; i++) {
+          hash = name.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      const index = Math.abs(hash) % premiumGradients.length;
+      return premiumGradients[index];
+  }
+
+  function getInitial(name) {
+      if (!name) return '?';
+      const cleanName = name.replace(/^(the|a|an)\s+/i, '').trim();
+      return cleanName ? cleanName.charAt(0).toUpperCase() : name.charAt(0).toUpperCase();
+  }
+
+  function getFileYear(item) {
+      if (item.mtime) {
+          return new Date(item.mtime).getFullYear();
+      }
+      return 2026;
+  }
+
+  function getDisplayName(name) {
+      if (!name) return '';
+      const dotIndex = name.lastIndexOf('.');
+      return dotIndex !== -1 ? name.substring(0, dotIndex) : name;
+  }
+
+  // AUTOMATED POSTER BINDING & FILE FILTERING
+  const mediaItems = [];
+  const posterImages = new Set();
+
+  // 1. Identify videos/audios and scan for matching poster images
+  contents.forEach(item => {
+      if (item.isFile && !item.name.match(/\.(jpg|jpeg|png|webp|gif)$/i)) {
+          mediaItems.push(item);
+          // Look for a matching poster image (same base name, image extension)
+          const dotIndex = item.name.lastIndexOf('.');
+          const baseName = dotIndex !== -1 ? item.name.substring(0, dotIndex) : item.name;
+          
+          const poster = contents.find(c => 
+              c.isFile && 
+              c.name.match(/\.(jpg|jpeg|png|webp|gif)$/i) && 
+              c.name.substring(0, c.name.lastIndexOf('.')) === baseName
+          );
+          if (poster) {
+              posterImages.add(poster.name);
+              item.posterUrl = '/shared/' + (currentPath ? currentPath + '/' : '') + poster.name;
+          }
+      } else if (!item.isFile) {
+          // Folders are always media items
+          mediaItems.push(item);
+      }
+  });
+
+  // 2. Add remaining image files that are NOT serving as posters
+  contents.forEach(item => {
+      if (item.isFile && item.name.match(/\.(jpg|jpeg|png|webp|gif)$/i)) {
+          if (!posterImages.has(item.name)) {
+              mediaItems.push(item);
+          }
+      }
+  });
+  %>
+
+  <%- include('header') %>
+
+  <div class="container-fluid py-4">
+  <%- include('nav') %>
+    <% if (passwordRequired) { %>
+      <!-- UI de Senha Requerida (Styled in Plex Dark Theme) -->
+      <div class="flex flex-col items-center justify-center py-20">
+        <div class="bg-neutral-900 p-8 rounded-2xl shadow-2xl border border-neutral-800 max-w-sm w-full text-center">
+          <div class="w-16 h-16 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
+            <i class="bi bi-lock-fill text-amber-500 text-3xl"></i>
+          </div>
+          <h2 class="text-2xl font-bold text-white mb-2">Folder Protected</h2>
+          <p class="text-gray-400 text-sm mb-8 px-4 font-light">Authentication required to view these files.</p>
+
+          <form action="/verify-password" method="POST" class="space-y-4 text-center">
+            <input type="hidden" name="path" value="<%= protectedPath %>">
+            <input type="hidden" name="fullPath" value="<%= currentPath %>">
+            <input type="password" name="password" autofocus
+              class="w-full bg-neutral-800 text-white border border-neutral-700/50 rounded-xl px-4 py-3 focus:ring-2 focus:ring-amber-500 outline-none transition-all text-center placeholder:text-gray-600"
+              placeholder="Enter password">
+            <button type="submit"
+              class="w-full bg-amber-500 hover:bg-amber-600 text-black font-bold py-3 rounded-xl transition-all shadow-lg hover:shadow-amber-500/20 tracking-wider uppercase text-xs">
+              AUTH & ACCESS
+            </button>
+          </form>
+          <% if (typeof error !=='undefined' && error==='wrong_password' ) { %>
+            <p class="text-red-500 text-xs mt-4 font-medium animate-pulse">Incorrect password.</p>
+          <% } %>
+        </div>
+      </div>
+    <% } else { %>
+
+      <!-- Minimal Path Header -->
+      <div class="px-4 mb-4 mt-2">
+        <h2 class="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+          <i class="bi bi-collection-play-fill text-amber-500"></i>
+          <span><%= currentPath ? currentPath.split('/').pop() : 'Media Library' %></span>
+        </h2>
+      </div>
+
+      <!-- PORTRAIT POSTER GRID VIEW -->
+      <div id="gridView" class="relative z-0 px-4">
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4">
+          <% mediaItems.forEach(item => { %>
+            
+            <% if (item.isFile && item.name.match(/\.(jpg|jpeg|png|webp|gif)$/i)) { %>
+              <!-- STANDALONE IMAGE CARD -->
+              <div class="col"><div class="card h-100 bg-transparent border-0 plex-card image-card" data-title="<%= item.name %>">
+                <a href="/view?path=<%= encodeURIComponent(currentPath) %>&file=<%= encodeURIComponent(item.name) %>" class="block w-full h-full text-decoration-none">
+                  <div class="plex-poster-wrapper">
+                    <img src="/shared/<%= currentPath ? currentPath + '/' : '' %><%= item.name %>"
+                      class="plex-poster-img" alt="<%= item.name %>" loading="lazy"
+                      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="plex-poster-gradient" style="background: <%= getGradientForName(item.name) %>; display: none;">
+                      <div class="plex-poster-initial"><%= getInitial(item.name) %></div>
+                    </div>
+                    <div class="plex-poster-overlay">
+                      <div class="text-xs text-center text-white truncate font-semibold drop-shadow-md">
+                        View Image
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Info details -->
+                  <div class="plex-card-info">
+                    <div class="plex-card-title"><%= getDisplayName(item.name) %></div>
+                    <div class="plex-card-year"><%= getFileYear(item) %></div>
+                  </div>
+                </a>
+
+                <!-- Floating Delete Button -->
+                <form action="/delete-file" method="POST" class="plex-card-delete-form" onclick="event.stopPropagation()">
+                  <input type="hidden" name="path" value="<%= currentPath %>">
+                  <input type="hidden" name="file" value="<%= item.name %>">
+                  <button type="submit" class="plex-card-delete-btn" title="Delete File"
+                    onclick="event.stopPropagation(); return confirm('Are you sure you want to delete <%= item.name %>?')">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </form>
+              </div>
+
+            <% } else if (item.isFile && item.name.match(/\.(mp4|webm|ogg|mov|avi|mkv)$/i)) { %>
+              <!-- VIDEO CARD (WITH HOVER PREVIEW OR POSTER) -->
+              <div class="col"><div class="card h-100 bg-transparent border-0 plex-card video-card" data-title="<%= item.name %>">
+                <a href="/view?path=<%= encodeURIComponent(currentPath) %>&file=<%= encodeURIComponent(item.name) %>" class="block w-full h-full text-decoration-none">
+                  <div class="plex-poster-wrapper">
+                    <!-- Poster Image Fallback / Custom Poster -->
+                    <% if (item.posterUrl) { %>
+                      <img src="<%= item.posterUrl %>" class="plex-poster-img" alt="<%= item.name %>" loading="lazy"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                      <div class="plex-poster-gradient" style="background: <%= getGradientForName(item.name) %>; display: none;">
+                        <div class="plex-poster-initial"><%= getInitial(item.name) %></div>
+                      </div>
+                    <% } else { %>
+                      <div class="plex-poster-gradient" style="background: <%= getGradientForName(item.name) %>">
+                        <div class="plex-poster-initial"><%= getInitial(item.name) %></div>
+                        <% 
+                           const extIndex = item.name.lastIndexOf('.');
+                           const ext = extIndex !== -1 ? item.name.substring(extIndex + 1).toUpperCase() : 'VIDEO';
+                        %>
+                        <div class="plex-poster-extension"><%= ext %></div>
+                      </div>
+                    <% } %>
+
+                    <!-- Video Preview played on Hover -->
+                    <video class="plex-poster-video" muted loop preload="none"
+                      onmouseenter="this.play()" onmouseleave="this.pause(); this.currentTime = 0;">
+                      <source src="/shared/<%= currentPath ? currentPath + '/' : '' %><%= item.name %>#t=0.5"
+                        type="video/<%= item.name.split('.').pop().toLowerCase() %>">
+                    </video>
+
+                    <!-- Icon Play Overlay -->
+                    <div class="plex-poster-overlay flex items-center justify-center">
+                      <div class="bg-black/60 rounded-full p-3 transform transition-transform duration-300">
+                        <i class="bi bi-play-fill text-white text-3xl"></i>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Info details -->
+                  <div class="plex-card-info">
+                    <div class="plex-card-title"><%= getDisplayName(item.name) %></div>
+                    <div class="plex-card-year"><%= getFileYear(item) %> • <%= (item.size / (1024 * 1024)).toFixed(1) %> MB</div>
+                  </div>
+                </a>
+
+                <!-- Floating Delete Button -->
+                <form action="/delete-file" method="POST" class="plex-card-delete-form" onclick="event.stopPropagation()">
+                  <input type="hidden" name="path" value="<%= currentPath %>">
+                  <input type="hidden" name="file" value="<%= item.name %>">
+                    <button type="submit" class="btn btn-danger btn-sm btn-delete" title="Delete Video"
+                      onclick="event.stopPropagation(); return confirm('Are you sure you want to delete <%= item.name %>?')">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </form>
+              </div>
+
+            <% } else if (!item.isFile) { %>
+              <!-- DIRECTORY / FOLDER CARD -->
+              <div class="col"><div class="card h-100 bg-transparent border-0 plex-card folder-card" data-title="<%= item.name %>">
+                <a href="/?path=<%= (currentPath ? currentPath + '/' : '') + item.name %>" class="block h-full"
+                  data-protected="<%= item.protected %>">
+                  <div class="plex-poster-wrapper">
+                    <!-- Premium gradient background for folder -->
+                    <div class="plex-poster-gradient" style="background: <%= getGradientForName(item.name) %>">
+                      <i class="bi bi-folder-fill plex-poster-folder-icon"></i>
+                      <div class="plex-poster-extension">FOLDER</div>
+                    </div>
+
+                    <% if (item.protected) { %>
+                      <div class="plex-lock-badge">
+                        <i class="bi bi-lock-fill"></i>
+                      </div>
+                    <% } %>
+
+                    <div class="plex-poster-overlay">
+                      <div class="text-xs text-center text-white truncate font-semibold drop-shadow-md">
+                        Open Folder
+                      </div>
+                    </div>
+                  </div>
+                </a>
+
+                <!-- Info details -->
+                <div class="plex-card-info">
+                  <div class="plex-card-title"><%= item.name %></div>
+                  <div class="plex-card-year">Collection</div>
+                </div>
+
+                <!-- Floating Delete Button -->
+                <form action="/delete-dir" method="POST" class="plex-card-delete-form" onclick="event.stopPropagation()">
+                  <input type="hidden" name="path" value="<%= currentPath %>">
+                  <input type="hidden" name="dir" value="<%= item.name %>">
+                    <button type="submit" class="btn btn-danger btn-sm btn-delete" title="Delete Folder"
+                      onclick="event.stopPropagation(); return confirm('Are you sure you want to delete this folder and all its contents?')">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </form>
+              </div>
+
+            <% } else if (item.isFile && item.name.match(/\.(mp3|wav|ogg|m4a)$/i)) { %>
+              <!-- AUDIO MUSIC CARD -->
+              <div class="col"><div class="card h-100 bg-transparent border-0 plex-card audio-card" data-title="<%= item.name %>">
+                <a href="/view?path=<%= encodeURIComponent(currentPath) %>&file=<%= encodeURIComponent(item.name) %>" class="block w-full h-full text-decoration-none">
+                  <div class="plex-poster-wrapper">
+                    <div class="plex-poster-gradient" style="background: <%= getGradientForName(item.name) %>">
+                      <i class="bi bi-music-note-beamed plex-poster-folder-icon"></i>
+                      <div class="plex-poster-extension">AUDIO</div>
+                    </div>
+
+                    <div class="plex-poster-overlay flex items-center justify-center">
+                      <div class="bg-black/60 rounded-full p-3">
+                        <i class="bi bi-music-note-beamed text-white text-3xl"></i>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Info details -->
+                  <div class="plex-card-info">
+                    <div class="plex-card-title"><%= getDisplayName(item.name) %></div>
+                    <div class="plex-card-year"><%= getFileYear(item) %> • Music</div>
+                  </div>
+                </a>
+
+                <!-- Floating Delete Button -->
+                <form action="/delete-file" method="POST" class="plex-card-delete-form" onclick="event.stopPropagation()">
+                  <input type="hidden" name="path" value="<%= currentPath %>">
+                  <input type="hidden" name="file" value="<%= item.name %>">
+                    <button type="submit" class="btn btn-danger btn-sm btn-delete" title="Delete Audio"
+                      onclick="event.stopPropagation(); return confirm('Are you sure you want to delete <%= item.name %>?')">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </form>
+              </div>
+
+            <% } else { %>
+              <!-- GENERIC OTHER FILE CARD -->
+              <div class="plex-card generic-card" data-title="<%= item.name %>">
+                <a href="/view?path=<%= encodeURIComponent(currentPath) %>&file=<%= encodeURIComponent(item.name) %>" class="block w-full h-full text-decoration-none">
+                  <div class="plex-poster-wrapper">
+                    <div class="plex-poster-gradient" style="background: <%= getGradientForName(item.name) %>">
+                      <i class="bi bi-file-earmark-fill plex-poster-folder-icon"></i>
+                      <div class="plex-poster-extension">FILE</div>
+                    </div>
+                  </div>
+
+                  <!-- Info details -->
+                  <div class="plex-card-info">
+                    <div class="plex-card-title"><%= getDisplayName(item.name) %></div>
+                    <div class="plex-card-year"><%= (item.size / 1024).toFixed(1) %> KB</div>
+                  </div>
+                </a>
+
+                <!-- Floating Delete Button -->
+                <form action="/delete-file" method="POST" class="plex-card-delete-form" onclick="event.stopPropagation()">
+                  <input type="hidden" name="path" value="<%= currentPath %>">
+                  <input type="hidden" name="file" value="<%= item.name %>">
+                  <button type="submit" class="plex-card-delete-btn" title="Delete File"
+                    onclick="event.stopPropagation(); return confirm('Are you sure you want to delete <%= item.name %>?')">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </form>
+              </div>
+            <% } %>
+
+          <% }); %>
+        </div>
+      </div>
+
+      <!-- LIST VIEW -->
+      <div id="listView" class="hidden px-4">
+        <div class="plex-list-wrapper">
+          <div class="plex-list-header flex justify-between items-center">
+            <span>Name</span>
+            <div class="flex gap-8">
+              <span class="hidden sm:inline-block w-24 text-right">Date</span>
+              <span class="hidden md:inline-block w-20 text-right">Size</span>
+              <span class="w-20 text-center">Actions</span>
+            </div>
+          </div>
+          <ul class="m-0 p-0 list-none">
+            <% mediaItems.forEach(item => { %>
+              <li class="plex-list-item flex justify-between items-center py-3 px-4 border-b border-white/5 hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3 overflow-hidden">
+                  <!-- Round Thumbnail or Dynamic Gradient Initial -->
+                  <div class="plex-list-thumb w-12 h-12 rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center border border-white/10 shadow-sm" style="min-width: 48px; min-height: 48px;">
+                    <% if (item.posterUrl) { %>
+                      <img src="<%= item.posterUrl %>" class="w-full h-full object-cover" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                      <div class="w-full h-full flex items-center justify-center text-white font-bold" style="background: <%= getGradientForName(item.name) %>; display: none; font-size: 1.1rem;">
+                        <%= getInitial(item.name) %>
+                      </div>
+                    <% } else if (item.isFile && item.name.match(/\.(jpg|jpeg|png|webp|gif)$/i)) { %>
+                      <img src="/shared/<%= currentPath ? currentPath + '/' : '' %><%= item.name %>" class="w-full h-full object-cover" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                      <div class="w-full h-full flex items-center justify-center text-white font-bold" style="background: <%= getGradientForName(item.name) %>; display: none; font-size: 1.1rem;">
+                        <%= getInitial(item.name) %>
+                      </div>
+                    <% } else { %>
+                      <div class="w-full h-full flex items-center justify-center text-white font-bold" style="background: <%= getGradientForName(item.name) %>; font-size: 1.1rem;">
+                        <%= getInitial(item.name) %>
+                      </div>
+                    <% } %>
+                  </div>
+
+                  <!-- Name and Metadata (Clickable link) -->
+                  <% if (item.isFile) { %>
+                    <% if (item.name.match(/\.(mp4|webm|ogg|mov|avi|mkv)$/i)) { %>
+                      <!-- Video File -->
+                      <a href="/view?path=<%= encodeURIComponent(currentPath) %>&file=<%= encodeURIComponent(item.name) %>" class="flex flex-col overflow-hidden text-left text-decoration-none">
+                        <span class="font-medium text-white hover:text-[#e5a93b] transition-colors truncate"><%= item.name %></span>
+                        <span class="text-[10px] text-gray-500 font-semibold tracking-wider uppercase">Video • <%= (item.size / (1024 * 1024)).toFixed(1) %> MB</span>
+                      </a>
+                    <% } else if (item.name.match(/\.(mp3|wav|ogg|m4a)$/i)) { %>
+                      <!-- Audio File -->
+                      <a href="/view?path=<%= encodeURIComponent(currentPath) %>&file=<%= encodeURIComponent(item.name) %>" class="flex flex-col overflow-hidden text-left text-decoration-none">
+                        <span class="font-medium text-white hover:text-[#e5a93b] transition-colors truncate"><%= item.name %></span>
+                        <span class="text-[10px] text-gray-500 font-semibold tracking-wider uppercase">Audio • Music</span>
+                      </a>
+                    <% } else if (item.name.match(/\.(jpg|jpeg|png|webp|gif)$/i)) { %>
+                      <!-- Image File -->
+                      <a href="/view?path=<%= encodeURIComponent(currentPath) %>&file=<%= encodeURIComponent(item.name) %>" class="flex flex-col overflow-hidden text-left text-decoration-none">
+                        <span class="font-medium text-white hover:text-[#e5a93b] transition-colors truncate"><%= item.name %></span>
+                        <span class="text-[10px] text-gray-500 font-semibold tracking-wider uppercase">Image • View</span>
+                      </a>
+                    <% } else { %>
+                      <!-- Generic File -->
+                      <a href="/shared/<%= currentPath ? `${currentPath}/${item.name}` : item.name %>" target="_blank" class="flex flex-col overflow-hidden text-left">
+                        <span class="font-medium text-white hover:text-[#e5a93b] transition-colors truncate"><%= item.name %></span>
+                        <span class="text-[10px] text-gray-500 font-semibold tracking-wider uppercase">File</span>
+                      </a>
+                    <% } %>
+                  <% } else { %>
+                    <!-- Directory -->
+                    <a href="/?path=<%= currentPath ? `${currentPath}/${item.name}` : item.name %>" class="flex flex-col overflow-hidden text-left" data-protected="<%= item.protected %>">
+                      <span class="font-medium text-white hover:text-[#e5a93b] transition-colors truncate flex items-center gap-1.5">
+                        <%= item.name %>
+                        <% if (item.protected) { %>
+                          <i class="bi bi-lock-fill text-amber-500 text-xs"></i>
+                        <% } %>
+                      </span>
+                      <span class="text-[10px] text-gray-500 font-semibold tracking-wider uppercase">Folder • Collection</span>
+                    </a>
+                  <% } %>
+                </div>
+
+                <!-- Right Side Date, Size and Actions -->
+                <div class="flex items-center gap-8 flex-shrink-0">
+                  <span class="hidden sm:inline-block text-sm text-gray-400 w-24 text-right whitespace-nowrap">
+                    <%= item.mtime ? new Date(item.mtime).toLocaleDateString('pt-BR') : '--/--/----' %>
+                  </span>
+                  <span class="hidden md:inline-block text-sm text-gray-400 w-20 text-right whitespace-nowrap">
+                    <%= item.isFile ? (item.size / 1024).toFixed(1) + ' KB' : '--' %>
+                  </span>
+                  
+                  <form action="<%= item.isFile ? '/delete-file' : '/delete-dir' %>" method="POST" class="m-0" onclick="event.stopPropagation()">
+                    <input type="hidden" name="path" value="<%= currentPath %>">
+                    <input type="hidden" name="<%= item.isFile ? 'file' : 'dir' %>" value="<%= item.name %>">
+                    <button type="submit" class="p-2 text-gray-400 hover:text-red-500 transition-colors rounded-full hover:bg-neutral-800 flex items-center justify-center border-none"
+                      title="Delete" onclick="event.stopPropagation(); return confirm('Are you sure you want to delete <%= item.name %>?')">
+                      <i class="bi bi-trash text-base"></i>
+                    </button>
+                  </form>
+                </div>
+              </li>
+            <% }); %>
+          </ul>
+        </div>
+      </div>
+    <% } %>
+
+    <!-- Search Modal -->
+    <div id="searchModal" class="relative z-50 hidden" aria-labelledby="search-modal-title" role="dialog" aria-modal="true">
+      <div class="fixed inset-0 bg-black/95 transition-opacity backdrop-blur-md" onclick="closeSearchModal()"></div>
+
+      <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+        <div class="flex min-h-full items-start justify-center p-4 md:p-8">
+          <div class="relative w-full max-w-4xl transform overflow-hidden rounded-2xl bg-neutral-950 p-6 md:p-8 text-left shadow-2xl transition-all border border-neutral-900">
+            
+            <!-- Close Button -->
+            <button onclick="closeSearchModal()" class="absolute top-4 right-4 text-white/50 hover:text-white transition-colors p-2 bg-neutral-900 rounded-full border border-white/5">
+              <i class="bi bi-x-lg text-lg"></i>
+            </button>
+
+            <h3 class="text-xl font-bold leading-6 text-white mb-6 flex items-center gap-2" id="search-modal-title">
+              <i class="bi bi-search text-amber-500"></i>
+              <span>Search Media Center</span>
+            </h3>
+
+            <!-- Search input bar -->
+            <div class="plex-search-bar flex items-center gap-3 border-b-2 border-white/10 py-2 mb-4">
+              <i class="bi bi-search text-2xl text-gray-400"></i>
+              <input type="text" id="plexSearchInput" class="plex-search-input text-2xl bg-transparent border-none outline-none text-white w-full" placeholder="Type to search..." autofocus autocomplete="off">
+            </div>
+
+            <!-- Virtual Keyboard Ribbon -->
+            <div class="plex-keyboard-ribbon no-scrollbar mb-6" id="plexKeyboard">
+              <button class="plex-key pill" data-action="toggle-chars">123</button>
+              <button class="plex-key pill" data-action="space">SPACE</button>
+              
+              <% const keyboardLetters = ['a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z']; %>
+              <% keyboardLetters.forEach(char => { %>
+                <button class="plex-key char-key" data-char="<%= char %>"><%= char %></button>
+              <% }); %>
+              
+              <button class="plex-key icon-key" data-action="backspace">
+                <i class="bi bi-x-circle-fill"></i>
+              </button>
+            </div>
+
+            <div class="plex-section-title text-base font-semibold text-gray-400 mb-3" id="modalResultsTitle">Media Library</div>
+
+            <!-- Search Results wrapper inside modal (mirrors list view items) -->
+            <div class="plex-list-wrapper max-h-[50vh] overflow-y-auto rounded-xl border border-white/5 bg-neutral-900/50">
+              <ul class="m-0 p-0 list-none" id="modalResultsList">
+                <% mediaItems.forEach(item => { %>
+                  <li class="plex-modal-result-item flex justify-between items-center py-3 px-4 border-b border-white/5 hover:bg-white/5 transition-colors" data-title="<%= item.name %>">
+                    <div class="flex items-center gap-3 overflow-hidden">
+                      <div class="plex-list-thumb w-10 h-10 rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center border border-white/10 shadow-sm" style="min-width: 40px; min-height: 40px;">
+                        <% if (item.posterUrl) { %>
+                          <img src="<%= item.posterUrl %>" class="w-full h-full object-cover" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                          <div class="w-full h-full flex items-center justify-center text-white font-bold" style="background: <%= getGradientForName(item.name) %>; display: none; font-size: 0.95rem;">
+                            <%= getInitial(item.name) %>
+                          </div>
+                        <% } else if (item.isFile && item.name.match(/\.(jpg|jpeg|png|webp|gif)$/i)) { %>
+                          <img src="/shared/<%= currentPath ? currentPath + '/' : '' %><%= item.name %>" class="w-full h-full object-cover" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                          <div class="w-full h-full flex items-center justify-center text-white font-bold" style="background: <%= getGradientForName(item.name) %>; display: none; font-size: 0.95rem;">
+                            <%= getInitial(item.name) %>
+                          </div>
+                        <% } else { %>
+                          <div class="w-full h-full flex items-center justify-center text-white font-bold" style="background: <%= getGradientForName(item.name) %>; font-size: 0.95rem;">
+                            <%= getInitial(item.name) %>
+                          </div>
+                        <% } %>
+                      </div>
+
+                      <% if (item.isFile) { %>
+                        <% if (item.name.match(/\.(mp4|webm|ogg|mov|avi|mkv)$/i)) { %>
+                          <a href="/view?path=<%= encodeURIComponent(currentPath) %>&file=<%= encodeURIComponent(item.name) %>" class="flex flex-col overflow-hidden text-left text-decoration-none" onclick="closeSearchModal()">
+                            <span class="font-medium text-white hover:text-[#e5a93b] transition-colors truncate text-sm"><%= item.name %></span>
+                            <span class="text-[9px] text-gray-500 font-semibold tracking-wider uppercase">Video • <%= (item.size / (1024 * 1024)).toFixed(1) %> MB</span>
+                          </a>
+                        <% } else if (item.name.match(/\.(mp3|wav|ogg|m4a)$/i)) { %>
+                          <a href="/view?path=<%= encodeURIComponent(currentPath) %>&file=<%= encodeURIComponent(item.name) %>" class="flex flex-col overflow-hidden text-left text-decoration-none" onclick="closeSearchModal()">
+                            <span class="font-medium text-white hover:text-[#e5a93b] transition-colors truncate text-sm"><%= item.name %></span>
+                            <span class="text-[9px] text-gray-500 font-semibold tracking-wider uppercase">Audio • Music</span>
+                          </a>
+                        <% } else if (item.name.match(/\.(jpg|jpeg|png|webp|gif)$/i)) { %>
+                          <a href="/view?path=<%= encodeURIComponent(currentPath) %>&file=<%= encodeURIComponent(item.name) %>" class="flex flex-col overflow-hidden text-left text-decoration-none" onclick="closeSearchModal()">
+                            <span class="font-medium text-white hover:text-[#e5a93b] transition-colors truncate text-sm"><%= item.name %></span>
+                            <span class="text-[9px] text-gray-500 font-semibold tracking-wider uppercase">Image • View</span>
+                          </a>
+                        <% } else { %>
+                          <a href="/view?path=<%= encodeURIComponent(currentPath) %>&file=<%= encodeURIComponent(item.name) %>" class="flex flex-col overflow-hidden text-left text-decoration-none" onclick="closeSearchModal()">
+                            <span class="font-medium text-white hover:text-[#e5a93b] transition-colors truncate text-sm"><%= item.name %></span>
+                            <span class="text-[9px] text-gray-500 font-semibold tracking-wider uppercase">File</span>
+                          </a>
+                        <% } %>
+                      <% } else { %>
+                        <a href="/?path=<%= currentPath ? `${currentPath}/${item.name}` : item.name %>" class="flex flex-col overflow-hidden text-left" data-protected="<%= item.protected %>" onclick="closeSearchModal()">
+                          <span class="font-medium text-white hover:text-[#e5a93b] transition-colors truncate text-sm flex items-center gap-1.5">
+                            <%= item.name %>
+                            <% if (item.protected) { %>
+                              <i class="bi bi-lock-fill text-amber-500 text-xs"></i>
+                            <% } %>
+                          </span>
+                          <span class="text-[9px] text-gray-500 font-semibold tracking-wider uppercase">Folder • Collection</span>
+                        </a>
+                      <% } %>
+                    </div>
+
+                    <div class="flex items-center gap-4 flex-shrink-0">
+                      <span class="text-xs text-gray-500 hidden sm:inline"><%= item.isFile ? (item.size / 1024).toFixed(0) + ' KB' : 'Collection' %></span>
+                      <form action="<%= item.isFile ? '/delete-file' : '/delete-dir' %>" method="POST" class="plex-card-delete-form" onclick="event.stopPropagation()">
+                        <input type="hidden" name="path" value="<%= currentPath %>">
+                        <input type="hidden" name="<%= item.isFile ? 'file' : 'dir' %>" value="<%= item.name %>">
+                        <button type="submit" class="btn btn-danger btn-sm btn-delete" title="Delete File" onclick="event.stopPropagation(); return confirm('Are you sure you want to delete <%= item.name %>?')">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </form>
+                    </div>
+                  </li>
+                <% }); %>
+              </ul>
+            </div>
+            
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for Upload -->
+    <div id="uploadModal" class="relative z-50 hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+      <div class="fixed inset-0 bg-black/80 transition-opacity backdrop-blur-sm"></div>
+
+      <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+        <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+          <div class="relative transform overflow-hidden rounded-2xl bg-neutral-900 text-left shadow-2xl transition-all border border-neutral-800 sm:my-8 sm:w-full sm:max-w-lg">
+            <div class="bg-neutral-900 px-6 pb-6 pt-6">
+              <h3 class="text-xl font-bold leading-6 text-white mb-4" id="modal-title">Upload Files</h3>
+              <input type="hidden" id="currentPath" value="<%= currentPath %>">
+
+              <div class="mt-4">
+                <label class="block text-sm font-semibold text-gray-300 mb-2">Select Files</label>
+                <input type="file" id="fileInput" multiple class="block w-full text-sm text-gray-400
+                  file:mr-4 file:py-2.5 file:px-5
+                  file:rounded-full file:border-0
+                  file:text-sm file:font-semibold
+                  file:bg-amber-500 file:text-black
+                  hover:file:bg-amber-600
+                  cursor-pointer bg-neutral-800 rounded-xl border border-neutral-700 focus:outline-none focus:border-amber-500
+                " />
+              </div>
+              <div id="fileList" class="mt-4 text-sm text-gray-400"></div>
+            </div>
+            <div class="bg-neutral-850 px-6 py-4 flex flex-row-reverse gap-3 border-t border-neutral-800">
+              <button type="button" id="uploadFilesBtn"
+                class="inline-flex justify-center rounded-full bg-amber-500 hover:bg-amber-600 px-5 py-2.5 text-sm font-bold text-black shadow-lg transition-colors">Upload</button>
+              <button type="button"
+                class="inline-flex justify-center rounded-full bg-neutral-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-neutral-600 transition-colors"
+                onclick="closeUploadModal()">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cinema Video & Audio Modal -->
+    <div id="videoModal" class="relative z-50 hidden" aria-labelledby="video-modal-title" role="dialog" aria-modal="true">
+      <div class="fixed inset-0 bg-black/98 transition-opacity backdrop-blur-md" onclick="closeVideoModal()"></div>
+
+      <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+        <div class="flex min-h-full items-center justify-center p-0 md:p-4">
+          <div class="relative w-full max-w-5xl bg-black md:rounded-2xl overflow-hidden shadow-[0_0_80px_rgba(0,0,0,0.9)] border border-white/5 max-h-[90vh] flex flex-col">
+
+            <!-- Close Button -->
+            <button onclick="closeVideoModal()"
+              class="absolute top-4 right-4 text-white/50 hover:text-white transition-colors z-30 p-2 bg-black/40 rounded-full backdrop-blur-sm">
+              <i class="bi bi-x-lg text-2xl"></i>
+            </button>
+
+            <!-- Media Player Container -->
+            <div class="relative bg-neutral-950 flex items-center justify-center flex-1 min-h-0 overflow-hidden" style="min-height: 480px;">
+              <!-- Audio Visualizer Placeholder -->
+              <div id="audioVisualizer" class="hidden flex flex-col items-center gap-6">
+                <div class="w-24 h-24 bg-amber-500/10 rounded-full flex items-center justify-center animate-pulse">
+                  <i class="bi bi-music-note-beamed text-amber-500 text-5xl"></i>
+                </div>
+                <div class="text-white/60 text-sm font-semibold tracking-widest uppercase">Playing Audio</div>
+              </div>
+
+              <!-- The Player -->
+              <video id="modalVideoPlayer" class="max-w-full max-h-full object-contain" controls autoplay preload="auto">
+                <source id="modalVideoSource" src="" type="">
+                Your browser does not support media playback.
+              </video>
+            </div>
+
+            <!-- Media Info & Actions Wrapper -->
+            <div class="bg-neutral-900/90 backdrop-blur-xl px-6 py-5 border-t border-white/5">
+              <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex flex-col gap-1 overflow-hidden w-full text-left">
+                  <h3 id="videoModalTitle" class="text-lg md:text-xl font-bold text-white flex items-center gap-3">
+                    <i id="mediaIcon" class="bi bi-film text-amber-500"></i>
+                    <span class="truncate"></span>
+                  </h3>
+                  <p id="mediaTypeLabel" class="text-[10px] text-gray-500 uppercase tracking-[0.2em] font-bold ml-8"></p>
+                </div>
+
+                <form action="/delete-file" method="POST" id="deleteVideoForm" class="shrink-0 m-0">
+                  <input type="hidden" name="path" value="<%= currentPath %>">
+                  <input type="hidden" name="file" id="deleteVideoFileName">
+                  <button type="submit"
+                    class="bg-red-600 hover:bg-red-700 text-white rounded-full px-6 py-2.5 text-xs font-black transition-all flex items-center gap-2 shadow-xl hover:scale-105"
+                    onclick="return confirm('Are you sure you want to delete this file?')">
+                    <i class="bi bi-trash-fill"></i> <span>REMOVE FILE</span>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="/js/scripts.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lightbox2@2.11.4/dist/js/lightbox-plus-jquery.min.js"></script>
+
+  <script>
+    // Lightbox2 options
+    lightbox.option({
+      'resizeDuration': 200,
+      'wrapAround': true,
+      'fitImagesInViewport': true,
+      'maxWidth': window.innerWidth * 0.9,
+      'maxHeight': window.innerHeight * 0.9,
+      'albumLabel': "Image %1 of %2",
+      'disableScrolling': true,
+      'fadeDuration': 300,
+      'imageFadeDuration': 300
+    });
+
+    window.addEventListener('resize', function () {
+      lightbox.option({
+        'maxWidth': window.innerWidth * 0.9,
+        'maxHeight': window.innerHeight * 0.9
+      });
+    });
+  </script>
+
+  <script>
+    const listBtn = document.getElementById('listViewBtn');
+    const gridBtn = document.getElementById('gridViewBtn');
+    const listView = document.getElementById('listView');
+    const gridView = document.getElementById('gridView');
+
+    const activeClass = 'bg-white text-black shadow-sm';
+    const inactiveClass = 'text-gray-400 hover:text-white hover:bg-white/10';
+
+    function updateButtons(isGrid) {
+      if (!listBtn || !gridBtn) return;
+      if (isGrid) {
+        gridBtn.className = `px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 ${activeClass}`;
+        listBtn.className = `px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 ${inactiveClass}`;
+      } else {
+        listBtn.className = `px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 ${activeClass}`;
+        gridBtn.className = `px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 ${inactiveClass}`;
+      }
+    }
+
+    function showListView() {
+      if (!listView || !gridView) return;
+      listView.classList.remove('hidden');
+      gridView.classList.add('hidden');
+      updateButtons(false);
+    }
+
+    function showGridView() {
+      if (!listView || !gridView) return;
+      gridView.classList.remove('hidden');
+      listView.classList.add('hidden');
+      updateButtons(true);
+    }
+
+    function openUploadModal() {
+      document.getElementById('uploadModal').classList.remove('hidden');
+    }
+
+    function closeUploadModal() {
+      document.getElementById('uploadModal').classList.add('hidden');
+    }
+
+    // Video/Audio Player Modal
+    function openVideoModal(mediaUrl, mediaName) {
+      const modal = document.getElementById('videoModal');
+      const player = document.getElementById('modalVideoPlayer');
+      const source = document.getElementById('modalVideoSource');
+      const titleElem = document.getElementById('videoModalTitle').querySelector('span');
+      const iconElem = document.getElementById('mediaIcon');
+      const labelElem = document.getElementById('mediaTypeLabel');
+      const visualizer = document.getElementById('audioVisualizer');
+
+      const extension = mediaUrl.split('.').pop().toLowerCase();
+      const isAudio = ['mp3', 'wav', 'ogg', 'm4a'].includes(extension);
+
+      const mimeTypes = {
+        'mp4': 'video/mp4', 'webm': 'video/webm', 'ogg': 'video/ogg',
+        'mov': 'video/mp4', 'avi': 'video/x-msvideo', 'mkv': 'video/x-matroska',
+        'mp3': 'audio/mpeg', 'wav': 'audio/wav', 'm4a': 'audio/mp4'
+      };
+
+      source.src = mediaUrl;
+      source.type = mimeTypes[extension] || (isAudio ? 'audio/mpeg' : 'video/mp4');
+      titleElem.textContent = mediaName;
+
+      if (isAudio) {
+        player.style.height = '100px';
+        player.style.width = '100%';
+        visualizer.classList.remove('hidden');
+        iconElem.className = 'bi bi-music-note-beamed text-amber-500';
+        labelElem.textContent = 'Audio Stream';
+      } else {
+        player.style.height = ''; 
+        player.style.width = '';  
+        visualizer.classList.add('hidden');
+        iconElem.className = 'bi bi-film text-amber-500';
+        labelElem.textContent = 'Video Stream';
+      }
+
+      document.getElementById('deleteVideoFileName').value = mediaName;
+
+      player.load();
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden'; 
+    }
+
+    function closeVideoModal() {
+      const modal = document.getElementById('videoModal');
+      const player = document.getElementById('modalVideoPlayer');
+
+      player.pause();
+      player.currentTime = 0;
+      modal.classList.add('hidden');
+      document.body.style.overflow = ''; 
+    }
+
+    document.addEventListener('click', function (e) {
+      const mediaCard = e.target.closest('.video-card, [data-media-type="audio"]');
+      if (mediaCard) {
+        const url = mediaCard.getAttribute('data-video-url') || mediaCard.getAttribute('data-audio-url');
+        const name = mediaCard.getAttribute('data-video-name') || mediaCard.getAttribute('data-audio-name');
+        if (url && name) {
+          openVideoModal(url, name);
+        }
+      }
+    });
+
+    window.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        closeUploadModal();
+        closeVideoModal();
+        closeSearchModal();
+      }
+    });
+
+    if (listBtn && gridBtn) {
+      listBtn.addEventListener('click', showListView);
+      gridBtn.addEventListener('click', showGridView);
+    }
+
+    const currentPath = "<%= currentPath || '' %>";
+    showListView();
+
+    // Auto-inject delete into Lightbox2
+    function injectLightboxDelete() {
+      if ($('.lb-dataContainer').length && !$('#lb-delete-container').length) {
+        $('.lb-dataContainer').append(`
+          <div id="lb-delete-container" class="mt-2 flex justify-end px-2 pb-2">
+            <form action="/delete-file" method="POST" id="lb-delete-form">
+              <input type="hidden" name="path" value="${currentPath}">
+              <input type="hidden" name="file" value="">
+              <button type="submit" id="lb-delete-btn" 
+                class="bg-red-650 hover:bg-red-700 text-white rounded-full px-4 py-1.5 text-xs font-bold transition-all flex items-center gap-1 shadow-md"
+                onclick="return confirm('Are you sure you want to delete this image?')">
+                <i class="bi bi-trash"></i> Remove Image
+              </button>
+            </form>
+          </div>
+        `);
+      }
+
+      if ($('#lb-delete-container').length) {
+        const currentFileName = $('.lb-caption').text().trim();
+        if (currentFileName) {
+          $('#lb-delete-container input[name="file"]').val(currentFileName);
+        }
+      }
+    }
+
+    setInterval(injectLightboxDelete, 300);
+  </script>
+
+</body>
+
+</html>

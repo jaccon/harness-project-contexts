@@ -1,0 +1,34 @@
+<div class="flex flex-col sm:flex-row justify-between items-center mb-6 px-4 py-2 gap-3 relative z-50">
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="w-full sm:w-auto overflow-x-auto no-scrollbar">
+    <ol class="flex items-center space-x-2 text-lg text-white whitespace-nowrap m-0 p-0 list-none">
+      <li><a href="/" class="text-white hover:text-[#e5a93b] transition-colors flex items-center gap-2"><i
+            class="bi bi-house-door-fill text-xl text-amber-500"></i> <span class="font-bold">Root</span></a></li>
+      <% if (currentPath) { %>
+        <% currentPath.split('/').forEach((part, index)=> { %>
+          <% if (part) { %>
+            <li class="flex items-center space-x-2">
+              <span class="text-white/30 text-xl">/</span>
+              <a href="/?path=<%= currentPath.split('/').slice(0, index + 1).join('/') %>"
+                class="hover:text-[#e5a93b] transition-colors font-semibold text-white/80 hover:text-white">
+                <%= part %>
+              </a>
+            </li>
+            <% } %>
+              <% }); %>
+                <% } %>
+    </ol>
+  </nav>
+
+  <!-- View Toggle Buttons -->
+  <div class="flex items-center bg-neutral-900/80 border border-white/5 rounded-full p-1" role="group">
+    <button id="listViewBtn"
+      class="px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5" title="List View">
+      <i class="bi bi-list-ul text-sm"></i>
+    </button>
+    <button id="gridViewBtn"
+      class="px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5" title="Grid View">
+      <i class="bi bi-grid-fill text-sm"></i>
+    </button>
+  </div>
+</div>

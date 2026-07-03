@@ -1,0 +1,76 @@
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+
+<nav class="navbar w-full z-40 relative">
+  <div class="w-full px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+    <a href="/" class="block no-underline transition-opacity hover:opacity-90">
+      <span class="font-extrabold text-2xl tracking-tight text-white">BlackBird <span class="text-[#e5a93b] font-light">Media Center</span></span>
+    </a>
+    <div class="flex items-center gap-4">
+      <!-- Info Card / Statistics -->
+      <div id="statsCard"
+        class="opacity-0 flex items-center gap-2 md:gap-3 bg-neutral-900/60 backdrop-blur-md px-4 py-2 rounded-full border border-white/5 text-[10px] md:text-xs text-gray-300 transition-all duration-700 transform translate-y-2">
+        <div class="flex items-center gap-1.5">
+          <i class="bi bi-files text-amber-500"></i>
+          <span id="fileCountStat" class="font-bold">--</span> <span class="text-gray-500 hidden sm:inline">files</span>
+        </div>
+        <div class="w-px h-3 bg-neutral-800"></div>
+        <div class="flex items-center gap-1.5">
+          <i class="bi bi-hdd-fill text-amber-500"></i>
+          <span id="totalSizeStat" class="font-bold">--</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <button onclick="openSearchModal()"
+        class="px-5 py-2 bg-neutral-900 hover:bg-neutral-800 text-white rounded-full text-xs font-semibold transition-all flex items-center gap-2 border border-white/10 hover:border-white/20 shadow-md">
+        <i class="bi bi-search text-amber-500"></i> <span class="hidden sm:inline">Search</span>
+      </button>
+      <button onclick="openUploadModal()"
+        class="px-5 py-2 bg-neutral-900 hover:bg-neutral-800 text-white rounded-full text-xs font-semibold transition-all flex items-center gap-2 border border-white/10 hover:border-white/20 shadow-md">
+        <i class="bi bi-cloud-upload text-amber-500"></i> <span class="hidden sm:inline">Upload</span>
+      </button>
+      <button id="createFolderBtn"
+        class="px-5 py-2 bg-neutral-900 hover:bg-neutral-800 text-white rounded-full text-xs font-semibold transition-all flex items-center gap-2 border border-white/10 hover:border-white/20 shadow-md">
+        <i class="bi bi-folder-plus text-amber-500"></i> <span class="hidden sm:inline">Create Folder</span>
+      </button>
+      
+      <!-- Dynamic QR Code -->
+      <div class="bg-white p-1 rounded hidden sm:block opacity-70 hover:opacity-100 transition-opacity cursor-pointer" title="Scan to open on phone">
+        <div id="qrcode" class="w-10 h-10"></div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<script>
+  async function updateStats() {
+    try {
+      const response = await fetch('/status');
+      const data = await response.json();
+      if (data.success) {
+        document.getElementById('fileCountStat').textContent = data.files;
+        document.getElementById('totalSizeStat').textContent = data.formattedSize;
+        const card = document.getElementById('statsCard');
+        card.classList.remove('opacity-0', 'translate-y-2');
+        card.classList.add('opacity-100', 'translate-y-0');
+      }
+    } catch (error) {
+      console.error('Error fetching statistics:', error);
+    }
+  }
+
+  updateStats();
+  setInterval(updateStats, 30000);
+</script>
+
+<script>
+  // Dynamic QR Code generation for remote viewing
+  new QRCode(document.getElementById("qrcode"), {
+    text: window.location.href,
+    width: 40,
+    height: 40,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.H
+  });
+</script>
